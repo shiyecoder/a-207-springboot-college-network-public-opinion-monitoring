@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.SensitiveWordMapper">
+
+    <!-- 敏感词结果映射 -->
+    <resultMap id="SensitiveWordResultMap" type="com.opinion.entity.SensitiveWord">
+        <id property="id" column="id"/>
+        <result property="word" column="word"/>
+        <result property="category" column="category"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 根据ID查询敏感词 -->
+    <select id="findById" parameterType="long" resultMap="SensitiveWordResultMap">
+        SELECT * FROM sensitive_word WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有敏感词 -->
+    <select id="findAll" resultMap="SensitiveWordResultMap">
+        SELECT * FROM sensitive_word ORDER BY create_time DESC
+    </select>
+
+    <!-- 条件分页查询敏感词列表 -->
+    <select id="findList" resultMap="SensitiveWordResultMap">
+        SELECT * FROM sensitive_word
+        <where>
+            <if test="word != null and word != ''">
+                AND word LIKE CONCAT('%', #{word}, '%')
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询敏感词总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM sensitive_word
+        <where>
+            <if test="word != null and word != ''">
+                AND word LIKE CONCAT('%', #{word}, '%')
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增敏感词 -->
+    <insert id="insert" parameterType="com.opinion.entity.SensitiveWord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sensitive_word (word, category, status, create_time, update_time)
+        VALUES (#{word}, #{category}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新敏感词信息 -->
+    <update id="update" parameterType="com.opinion.entity.SensitiveWord">
+        UPDATE sensitive_word
+        <set>
+            <if test="word != null and word != ''">word = #{word},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除敏感词 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM sensitive_word WHERE id = #{id}
+    </delete>
+
+    <!-- 批量新增敏感词 -->
+    <insert id="batchInsert">
+        INSERT INTO sensitive_word (word, category, status) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.word}, #{item.category}, #{item.status})
+        </foreach>
+    </insert>
+
+</mapper>

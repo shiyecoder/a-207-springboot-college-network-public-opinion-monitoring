@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.SysUserMapper">
+
+    <resultMap id="SysUserResultMap" type="com.opinion.entity.SysUser">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="realName" column="real_name"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="avatar" column="avatar"/>
+        <result property="universityId" column="university_id"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="universityName" column="university_name"/>
+    </resultMap>
+
+    <select id="findByUsername" resultMap="SysUserResultMap">
+        SELECT u.*, un.name AS university_name
+        FROM ${tableName} u
+        LEFT JOIN university un ON u.university_id = un.id
+        WHERE u.username = #{username}
+    </select>
+
+    <select id="findById" resultMap="SysUserResultMap">
+        SELECT u.*, un.name AS university_name
+        FROM ${tableName} u
+        LEFT JOIN university un ON u.university_id = un.id
+        WHERE u.id = #{id}
+    </select>
+
+    <select id="findList" resultMap="SysUserResultMap">
+        SELECT u.*, un.name AS university_name
+        FROM ${tableName} u
+        LEFT JOIN university un ON u.university_id = un.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+            <if test="universityId != null">
+                AND u.university_id = #{universityId}
+            </if>
+        </where>
+        ORDER BY u.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM ${tableName} u
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+            <if test="universityId != null">
+                AND u.university_id = #{universityId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="user.id">
+        INSERT INTO ${tableName} (username, password, real_name, phone, email, avatar, university_id, status, create_time, update_time)
+        VALUES (#{user.username}, #{user.password}, #{user.realName}, #{user.phone}, #{user.email}, #{user.avatar}, #{user.universityId}, #{user.status}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE ${tableName}
+        <set>
+            <if test="user.username != null and user.username != ''">username = #{user.username},</if>
+            <if test="user.realName != null and user.realName != ''">real_name = #{user.realName},</if>
+            <if test="user.phone != null">phone = #{user.phone},</if>
+            <if test="user.email != null">email = #{user.email},</if>
+            <if test="user.avatar != null">avatar = #{user.avatar},</if>
+            <if test="user.universityId != null">university_id = #{user.universityId},</if>
+            <if test="user.status != null">status = #{user.status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{user.id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM ${tableName} WHERE id = #{id}
+    </delete>
+
+    <update id="updatePassword">
+        UPDATE ${tableName} SET password = #{password}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM ${tableName}
+    </select>
+
+</mapper>

@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.OpinionDataMapper">
+
+    <!-- 舆情数据结果映射 -->
+    <resultMap id="OpinionDataResultMap" type="com.opinion.entity.OpinionData">
+        <id property="id" column="id"/>
+        <result property="platformType" column="platform_type"/>
+        <result property="platform" column="platform"/>
+        <result property="title" column="title"/>
+        <result property="summary" column="summary"/>
+        <result property="sourceUrl" column="source_url"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="sentiment" column="sentiment"/>
+        <result property="publisher" column="publisher"/>
+        <result property="authType" column="auth_type"/>
+        <result property="author" column="author"/>
+        <result property="originalAuthor" column="original_author"/>
+        <result property="keywords" column="keywords"/>
+        <result property="publishArea" column="publish_area"/>
+        <result property="mentionArea" column="mention_area"/>
+        <result property="readCount" column="read_count"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="forwardCount" column="forward_count"/>
+        <result property="fansCount" column="fans_count"/>
+        <result property="emotionWord" column="emotion_word"/>
+        <result property="ipLocation" column="ip_location"/>
+        <result property="analysisWord" column="analysis_word"/>
+        <result property="universityId" column="university_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="universityName" column="university_name"/>
+    </resultMap>
+
+    <!-- 根据ID查询舆情数据（关联高校） -->
+    <select id="findById" parameterType="long" resultMap="OpinionDataResultMap">
+        SELECT od.*, un.name AS university_name
+        FROM opinion_data od
+        LEFT JOIN university un ON od.university_id = un.id
+        WHERE od.id = #{id}
+    </select>
+
+    <!-- 条件分页查询舆情数据列表 -->
+    <select id="findList" resultMap="OpinionDataResultMap">
+        SELECT od.*, un.name AS university_name
+        FROM opinion_data od
+        LEFT JOIN university un ON od.university_id = un.id
+        <where>
+            <if test="platformType != null and platformType != ''">
+                AND od.platform_type = #{platformType}
+            </if>
+            <if test="sentiment != null and sentiment != ''">
+                AND od.sentiment = #{sentiment}
+            </if>
+            <if test="universityId != null">
+                AND od.university_id = #{universityId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (od.title LIKE CONCAT('%', #{keyword}, '%') OR od.summary LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="sensitiveWord != null and sensitiveWord != ''">
+                AND (od.title LIKE CONCAT('%', #{sensitiveWord}, '%')
+                     OR od.summary LIKE CONCAT('%', #{sensitiveWord}, '%'))
+            </if>
+        </where>
+        ORDER BY od.publish_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询舆情数据总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM opinion_data od
+        <where>
+            <if test="platformType != null and platformType != ''">
+                AND od.platform_type = #{platformType}
+            </if>
+            <if test="sentiment != null and sentiment != ''">
+                AND od.sentiment = #{sentiment}
+            </if>
+            <if test="universityId != null">
+                AND od.university_id = #{universityId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (od.title LIKE CONCAT('%', #{keyword}, '%') OR od.summary LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="sensitiveWord != null and sensitiveWord != ''">
+                AND (od.title LIKE CONCAT('%', #{sensitiveWord}, '%')
+                     OR od.summary LIKE CONCAT('%', #{sensitiveWord}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增舆情数据 -->
+    <insert id="insert" parameterType="com.opinion.entity.OpinionData" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO opinion_data (platform_type, platform, title, summary, source_url, publish_time, sentiment,
+            publisher, auth_type, author, original_author, keywords, publish_area, mention_area,
+            read_count, like_count, comment_count, forward_count, fans_count,
+            emotion_word, ip_location, analysis_word, university_id, create_time)
+        VALUES (#{platformType}, #{platform}, #{title}, #{summary}, #{sourceUrl}, #{publishTime}, #{sentiment},
+            #{publisher}, #{authType}, #{author}, #{originalAuthor}, #{keywords}, #{publishArea}, #{mentionArea},
+            #{readCount}, #{likeCount}, #{commentCount}, #{forwardCount}, #{fansCount},
+            #{emotionWord}, #{ipLocation}, #{analysisWord}, #{universityId}, NOW())
+    </insert>
+
+    <!-- 更新舆情数据 -->
+    <update id="update" parameterType="com.opinion.entity.OpinionData">
+        UPDATE opinion_data
+        <set>
+            <if test="platformType != null and platformType != ''">platform_type = #{platformType},</if>
+            <if test="platform != null and platform != ''">platform = #{platform},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="sourceUrl != null">source_url = #{sourceUrl},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            <if test="sentiment != null and sentiment != ''">sentiment = #{sentiment},</if>
+            <if test="publisher != null">publisher = #{publisher},</if>
+            <if test="authType != null">auth_type = #{authType},</if>
+            <if test="author != null">author = #{author},</if>
+            <if test="originalAuthor != null">original_author = #{originalAuthor},</if>
+            <if test="keywords != null">keywords = #{keywords},</if>
+            <if test="publishArea != null">publish_area = #{publishArea},</if>
+            <if test="mentionArea != null">mention_area = #{mentionArea},</if>
+            <if test="readCount != null">read_count = #{readCount},</if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            <if test="commentCount != null">comment_count = #{commentCount},</if>
+            <if test="forwardCount != null">forward_count = #{forwardCount},</if>
+            <if test="fansCount != null">fans_count = #{fansCount},</if>
+            <if test="emotionWord != null">emotion_word = #{emotionWord},</if>
+            <if test="ipLocation != null">ip_location = #{ipLocation},</if>
+            <if test="analysisWord != null">analysis_word = #{analysisWord},</if>
+            <if test="universityId != null">university_id = #{universityId},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除舆情数据 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM opinion_data WHERE id = #{id}
+    </delete>
+
+    <!-- 查询舆情数据总数 -->
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM opinion_data
+    </select>
+
+    <select id="countAllFiltered" resultType="long">
+        SELECT COUNT(*) FROM opinion_data
+        <where>
+            <if test="universityId != null">AND university_id = #{universityId}</if>
+        </where>
+    </select>
+
+    <!-- 根据高校ID统计舆情数据数量 -->
+    <select id="countByUniversityId" parameterType="long" resultType="long">
+        SELECT COUNT(*) FROM opinion_data WHERE university_id = #{universityId}
+    </select>
+
+    <!-- 根据情感类型统计舆情数据数量 -->
+    <select id="countBySentiment" parameterType="string" resultType="long">
+        SELECT COUNT(*) FROM opinion_data WHERE sentiment = #{sentiment}
+    </select>
+
+    <select id="countBySentimentFiltered" resultType="long">
+        SELECT COUNT(*) FROM opinion_data WHERE sentiment = #{sentiment}
+        <if test="universityId != null">AND university_id = #{universityId}</if>
+    </select>
+
+    <!-- 根据高校ID和情感类型统计数量 -->
+    <select id="countByUniversityAndSentiment" resultType="long">
+        SELECT COUNT(*) FROM opinion_data WHERE university_id = #{universityId} AND sentiment = #{sentiment}
+    </select>
+
+    <!-- 根据平台类型统计数量 -->
+    <select id="countByPlatformType" resultType="long">
+        SELECT COUNT(*)
+        FROM opinion_data
+        WHERE platform_type = #{platformType}
+    </select>
+
+    <!-- 根据高校ID和平台类型统计数量 -->
+    <select id="countByUniversityAndPlatform" resultType="long">
+        SELECT COUNT(*)
+        FROM opinion_data
+        WHERE university_id = #{universityId}
+          AND platform_type = #{platformType}
+    </select>
+
+    <!-- 根据平台类型和情感类型统计数量 -->
+    <select id="countByPlatformAndSentiment" resultType="long">
+        SELECT COUNT(*)
+        FROM opinion_data
+        WHERE platform_type = #{platformType}
+          AND sentiment = #{sentiment}
+    </select>
+
+    <!-- 根据高校ID、平台类型和情感类型统计数量 -->
+    <select id="countByUniversityPlatformAndSentiment" resultType="long">
+        SELECT COUNT(*)
+        FROM opinion_data
+        WHERE university_id = #{universityId}
+          AND platform_type = #{platformType}
+          AND sentiment = #{sentiment}
+    </select>
+
+    <!-- 查询指定高校下存在数据的平台类型 -->
+    <select id="findDistinctPlatformTypesByUniversityId" resultType="string">
+        SELECT DISTINCT platform_type
+        FROM opinion_data
+        WHERE university_id = #{universityId}
+          AND platform_type IS NOT NULL
+          AND platform_type != ''
+        ORDER BY platform_type ASC
+    </select>
+
+    <select id="findAllDistinctPlatformTypes" resultType="string">
+        SELECT DISTINCT platform_type
+        FROM opinion_data
+        WHERE platform_type IS NOT NULL
+          AND platform_type != ''
+        ORDER BY platform_type ASC
+    </select>
+
+    <!-- 统计今日新增舆情数据数量 -->
+    <select id="countTodayNew" resultType="long">
+        SELECT COUNT(*) FROM opinion_data WHERE DATE(create_time) = CURDATE()
+    </select>
+
+    <select id="countTodayNewFiltered" resultType="long">
+        SELECT COUNT(*) FROM opinion_data WHERE DATE(create_time) = CURDATE()
+        <if test="universityId != null">AND university_id = #{universityId}</if>
+    </select>
+
+    <!-- 按情感类型分组统计 -->
+    <select id="countBySentimentGroup" resultType="map">
+        SELECT sentiment AS name, COUNT(*) AS value FROM opinion_data GROUP BY sentiment
+    </select>
+
+    <select id="countBySentimentGroupFiltered" resultType="map">
+        SELECT sentiment AS name, COUNT(*) AS value FROM opinion_data
+        <where>
+            <if test="universityId != null">AND university_id = #{universityId}</if>
+        </where>
+        GROUP BY sentiment
+    </select>
+
+    <!-- 按平台类型分组统计 -->
+    <select id="countByPlatformGroup" resultType="map">
+        SELECT platform_type AS name, COUNT(*) AS value FROM opinion_data GROUP BY platform_type
+    </select>
+
+    <select id="countByPlatformGroupFiltered" resultType="map">
+        SELECT platform_type AS name, COUNT(*) AS value FROM opinion_data
+        <where>
+            <if test="universityId != null">AND university_id = #{universityId}</if>
+        </where>
+        GROUP BY platform_type
+    </select>
+
+    <!-- 按高校分组统计 -->
+    <select id="countByUniversityGroup" resultType="map">
+        SELECT COALESCE(un.name, '未归属') AS name, COUNT(*) AS value
+        FROM opinion_data od
+        LEFT JOIN university un ON od.university_id = un.id
+        GROUP BY COALESCE(un.name, '未归属')
+    </select>
+
+    <!-- 按日期分组统计（最近30天） -->
+    <select id="countByDateGroup" resultType="map">
+        SELECT DATE(publish_time) AS date, COUNT(*) AS count
+        FROM opinion_data
+        GROUP BY DATE(publish_time)
+        ORDER BY date ASC
+        LIMIT 30
+    </select>
+
+    <select id="countByDateGroupFiltered" resultType="map">
+        SELECT DATE(publish_time) AS date, COUNT(*) AS count
+        FROM opinion_data
+        <where>
+            <if test="universityId != null">AND university_id = #{universityId}</if>
+        </where>
+        GROUP BY DATE(publish_time)
+        ORDER BY date ASC
+        LIMIT 30
+    </select>
+
+    <!-- 按高校统计各情感类型数量 -->
+    <select id="countSentimentByUniversity" resultType="map">
+        SELECT
+            COALESCE(un.name, '未归属') AS universityName,
+            SUM(CASE WHEN od.sentiment = '正面' THEN 1 ELSE 0 END) AS positiveCount,
+            SUM(CASE WHEN od.sentiment = '中性' THEN 1 ELSE 0 END) AS neutralCount,
+            SUM(CASE WHEN od.sentiment = '负面' THEN 1 ELSE 0 END) AS negativeCount,
+            COUNT(*) AS totalCount
+        FROM opinion_data od
+        LEFT JOIN university un ON od.university_id = un.id
+        GROUP BY COALESCE(un.name, '未归属')
+    </select>
+
+    <!-- 获取情感词分布统计 -->
+    <select id="getEmotionDistribution" resultType="map">
+        SELECT emotion_word AS name, COUNT(*) AS value
+        FROM opinion_data
+        WHERE emotion_word IS NOT NULL AND emotion_word != ''
+        GROUP BY emotion_word
+    </select>
+
+    <select id="getEmotionDistributionFiltered" resultType="map">
+        SELECT emotion_word AS name, COUNT(*) AS value
+        FROM opinion_data
+        WHERE emotion_word IS NOT NULL AND emotion_word != ''
+        <if test="universityId != null">AND university_id = #{universityId}</if>
+        GROUP BY emotion_word
+    </select>
+
+    <!-- 获取地区分布统计 -->
+    <select id="getAreaDistribution" resultType="map">
+        SELECT ip_location AS name, COUNT(*) AS value
+        FROM opinion_data
+        WHERE ip_location IS NOT NULL AND ip_location != ''
+        GROUP BY ip_location
+    </select>
+
+    <select id="getAreaDistributionFiltered" resultType="map">
+        SELECT ip_location AS name, COUNT(*) AS value
+        FROM opinion_data
+        WHERE ip_location IS NOT NULL AND ip_location != ''
+        <if test="universityId != null">AND university_id = #{universityId}</if>
+        GROUP BY ip_location
+    </select>
+
+    <!-- 获取所有非空关键词原始数据 -->
+    <select id="getAllKeywords" resultType="string">
+        SELECT keywords FROM opinion_data
+        WHERE keywords IS NOT NULL AND keywords != ''
+    </select>
+
+    <select id="getAllKeywordsFiltered" resultType="string">
+        SELECT keywords FROM opinion_data
+        WHERE keywords IS NOT NULL AND keywords != ''
+        <if test="universityId != null">AND university_id = #{universityId}</if>
+    </select>
+
+    <!-- 批量更新情感分析结果 -->
+    <update id="batchUpdateSentiment">
+        UPDATE opinion_data SET sentiment = #{sentiment}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 根据ID列表批量查询舆情数据 -->
+    <select id="findByIds" resultMap="OpinionDataResultMap">
+        SELECT * FROM opinion_data WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 查询指定高校最新的发布时间 -->
+    <select id="getLatestPublishTimeByUniversity" resultType="java.util.Date">
+        SELECT MAX(publish_time) FROM opinion_data
+        WHERE university_id = #{universityId}
+          AND publish_time IS NOT NULL
+    </select>
+
+    <!-- 按高校和时间范围统计舆情数据 -->
+    <select id="countByUniversityAndDateRange" resultType="map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN sentiment = '正面' THEN 1 ELSE 0 END) AS positiveCount,
+            SUM(CASE WHEN sentiment = '中性' THEN 1 ELSE 0 END) AS neutralCount,
+            SUM(CASE WHEN sentiment = '负面' THEN 1 ELSE 0 END) AS negativeCount
+        FROM opinion_data
+        WHERE university_id = #{universityId}
+          AND publish_time &gt;= #{startDate}
+          AND publish_time &lt;= #{endDate}
+    </select>
+
+    <!-- 按高校和时间范围统计平台分布 -->
+    <select id="getPlatformDistributionByUniversity" resultType="map">
+        SELECT platform_type AS name, COUNT(*) AS value
+        FROM opinion_data
+        WHERE university_id = #{universityId}
+          AND publish_time &gt;= #{startDate}
+          AND publish_time &lt;= #{endDate}
+          AND platform_type IS NOT NULL AND platform_type != ''
+        GROUP BY platform_type
+        ORDER BY value DESC
+    </select>
+
+    <!-- 按高校和时间范围获取关键词原始数据 -->
+    <select id="getKeywordsByUniversity" resultType="string">
+        SELECT keywords FROM opinion_data
+        WHERE university_id = #{universityId}
+          AND publish_time &gt;= #{startDate}
+          AND publish_time &lt;= #{endDate}
+          AND keywords IS NOT NULL AND keywords != ''
+    </select>
+
+    <!-- 按高校和时间范围统计命中敏感词的舆情数量 -->
+    <select id="countSensitiveHitsByUniversity" resultType="map">
+        SELECT sw.word AS name, COUNT(od.id) AS value
+        FROM sensitive_word sw
+        INNER JOIN opinion_data od
+            ON (od.title LIKE CONCAT('%', sw.word, '%') OR od.summary LIKE CONCAT('%', sw.word, '%'))
+        WHERE sw.status = 1
+          AND od.university_id = #{universityId}
+          AND od.publish_time &gt;= #{startDate}
+          AND od.publish_time &lt;= #{endDate}
+        GROUP BY sw.word
+        ORDER BY value DESC
+        LIMIT 20
+    </select>
+
+    <!-- 统计命中敏感词的舆情数量（universityId为空或0时查全部） -->
+    <select id="countSensitiveHitsRecent" resultType="int">
+        SELECT COUNT(DISTINCT od.id)
+        FROM opinion_data od
+        INNER JOIN sensitive_word sw ON sw.status = 1
+            AND (od.title LIKE CONCAT('%', sw.word, '%') OR od.summary LIKE CONCAT('%', sw.word, '%'))
+        <where>
+            <if test="universityId != null and universityId != 0">
+                AND od.university_id = #{universityId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 统计负面舆情占比（返回百分比数值，universityId为空或0时查全部） -->
+    <select id="getNegativeRatioRecent" resultType="java.lang.Double">
+        SELECT IFNULL(
+            SUM(CASE WHEN sentiment = '负面' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0),
+            0
+        )
+        FROM opinion_data
+        <where>
+            <if test="universityId != null and universityId != 0">
+                AND university_id = #{universityId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 统计单条舆情最高热度（universityId为空或0时查全部） -->
+    <select id="getMaxHeatRecent" resultType="java.lang.Double">
+        SELECT IFNULL(MAX(
+            IFNULL(read_count, 0) + IFNULL(like_count, 0) + IFNULL(comment_count, 0) + IFNULL(forward_count, 0)
+        ), 0)
+        FROM opinion_data
+        <where>
+            <if test="universityId != null and universityId != 0">
+                AND university_id = #{universityId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 获取触发敏感词的详细信息（universityId为空或0时查全部） -->
+    <select id="getSensitiveHitDetailsRecent" resultType="map">
+        SELECT sw.word AS name, COUNT(od.id) AS value
+        FROM sensitive_word sw
+        INNER JOIN opinion_data od
+            ON (od.title LIKE CONCAT('%', sw.word, '%') OR od.summary LIKE CONCAT('%', sw.word, '%'))
+        WHERE sw.status = 1
+        <if test="universityId != null and universityId != 0">
+            AND od.university_id = #{universityId}
+        </if>
+        GROUP BY sw.word
+        ORDER BY value DESC
+        LIMIT 10
+    </select>
+
+    <!-- 查询命中敏感词的舆情样本（取前5条） -->
+    <select id="findSensitiveHitSamples" resultType="map">
+        SELECT t.id, t.title, t.platform, t.publishTime FROM (
+            SELECT od.id, od.title,
+                od.platform AS platform,
+                DATE_FORMAT(od.publish_time, '%Y-%m-%d %H:%i') AS publishTime,
+                od.publish_time
+            FROM opinion_data od
+            INNER JOIN sensitive_word sw ON sw.status = 1
+                AND (od.title LIKE CONCAT('%', sw.word, '%') OR od.summary LIKE CONCAT('%', sw.word, '%'))
+            <where>
+                <if test="universityId != null and universityId != 0">
+                    AND od.university_id = #{universityId}
+                </if>
+            </where>
+            GROUP BY od.id, od.title, od.platform, od.publish_time
+            ORDER BY od.publish_time DESC
+            LIMIT 5
+        ) t
+    </select>
+
+    <!-- 查询负面舆情样本（取前5条） -->
+    <select id="findNegativeSamples" resultType="map">
+        SELECT id, title,
+            platform,
+            DATE_FORMAT(publish_time, '%Y-%m-%d %H:%i') AS publishTime
+        FROM opinion_data
+        WHERE sentiment = '负面'
+        <if test="universityId != null and universityId != 0">
+            AND university_id = #{universityId}
+        </if>
+        ORDER BY publish_time DESC
+        LIMIT 5
+    </select>
+
+    <!-- 查询高热度舆情样本（按热度降序取前5条） -->
+    <select id="findHighHeatSamples" resultType="map">
+        SELECT id, title,
+            platform,
+            (IFNULL(read_count,0) + IFNULL(like_count,0) + IFNULL(comment_count,0) + IFNULL(forward_count,0)) AS heat,
+            DATE_FORMAT(publish_time, '%Y-%m-%d %H:%i') AS publishTime
+        FROM opinion_data
+        <where>
+            <if test="universityId != null and universityId != 0">
+                AND university_id = #{universityId}
+            </if>
+        </where>
+        ORDER BY heat DESC
+        LIMIT 5
+    </select>
+
+    <!-- 查询待分析的舆情数据（按高校/平台筛选） -->
+    <select id="findListForAnalysis" resultMap="OpinionDataResultMap">
+        SELECT id, title, summary
+        FROM opinion_data
+        <where>
+            <if test="universityId != null">
+                AND university_id = #{universityId}
+            </if>
+            <if test="platformType != null and platformType != ''">
+                AND platform_type = #{platformType}
+            </if>
+        </where>
+        ORDER BY id
+    </select>
+
+    <!-- 更新单条舆情数据的情感分析结果 -->
+    <update id="updateSentiment">
+        UPDATE opinion_data
+        SET sentiment = #{sentiment}, emotion_word = #{emotionWord}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

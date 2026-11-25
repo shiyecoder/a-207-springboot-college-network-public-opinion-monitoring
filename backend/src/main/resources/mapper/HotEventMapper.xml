@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.HotEventMapper">
+
+    <!-- 热点事件结果映射 -->
+    <resultMap id="HotEventResultMap" type="com.opinion.entity.HotEvent">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="eventStage" column="event_stage"/>
+        <result property="heatValue" column="heat_value"/>
+        <result property="universityId" column="university_id"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="universityName" column="university_name"/>
+    </resultMap>
+
+    <!-- 根据ID查询热点事件（关联高校） -->
+    <select id="findById" parameterType="long" resultMap="HotEventResultMap">
+        SELECT he.*, un.name AS university_name
+        FROM hot_event he
+        LEFT JOIN university un ON he.university_id = un.id
+        WHERE he.id = #{id}
+    </select>
+
+    <!-- 条件分页查询热点事件列表 -->
+    <select id="findList" resultMap="HotEventResultMap">
+        SELECT he.*, un.name AS university_name
+        FROM hot_event he
+        LEFT JOIN university un ON he.university_id = un.id
+        <where>
+            <if test="title != null and title != ''">
+                AND he.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="universityId != null">
+                AND he.university_id = #{universityId}
+            </if>
+            <if test="status != null and status != ''">
+                AND he.status = #{status}
+            </if>
+        </where>
+        ORDER BY he.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询热点事件总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM hot_event he
+        <where>
+            <if test="title != null and title != ''">
+                AND he.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="universityId != null">
+                AND he.university_id = #{universityId}
+            </if>
+            <if test="status != null and status != ''">
+                AND he.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增热点事件 -->
+    <insert id="insert" parameterType="com.opinion.entity.HotEvent" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hot_event (title, description, event_stage, heat_value, university_id, start_time, end_time, status, create_time, update_time)
+        VALUES (#{title}, #{description}, #{eventStage}, #{heatValue}, #{universityId}, #{startTime}, #{endTime}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新热点事件信息 -->
+    <update id="update" parameterType="com.opinion.entity.HotEvent">
+        UPDATE hot_event
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="eventStage != null and eventStage != ''">event_stage = #{eventStage},</if>
+            <if test="heatValue != null">heat_value = #{heatValue},</if>
+            <if test="universityId != null">university_id = #{universityId},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除热点事件 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM hot_event WHERE id = #{id}
+    </delete>
+
+</mapper>

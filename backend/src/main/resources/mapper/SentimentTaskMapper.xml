@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.SentimentTaskMapper">
+
+    <!-- 情感分析任务结果映射 -->
+    <resultMap id="SentimentTaskResultMap" type="com.opinion.entity.SentimentTask">
+        <id property="id" column="id"/>
+        <result property="taskName" column="task_name"/>
+        <result property="status" column="status"/>
+        <result property="totalCount" column="total_count"/>
+        <result property="processedCount" column="processed_count"/>
+        <result property="positiveCount" column="positive_count"/>
+        <result property="neutralCount" column="neutral_count"/>
+        <result property="negativeCount" column="negative_count"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="universityId" column="university_id"/>
+        <result property="platformType" column="platform_type"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="creatorName" column="creator_name"/>
+        <result property="universityName" column="university_name"/>
+    </resultMap>
+
+    <!-- 根据ID查询任务（关联创建人和高校） -->
+    <select id="findById" parameterType="long" resultMap="SentimentTaskResultMap">
+        SELECT st.*,
+            (SELECT real_name FROM admin_user WHERE id = st.creator_id
+             UNION SELECT real_name FROM supervisor_user WHERE id = st.creator_id
+             UNION SELECT real_name FROM analyst_user WHERE id = st.creator_id
+             LIMIT 1) AS creator_name,
+            un.name AS university_name
+        FROM sentiment_task st
+        LEFT JOIN university un ON st.university_id = un.id
+        WHERE st.id = #{id}
+    </select>
+
+    <!-- 条件分页查询任务列表 -->
+    <select id="findList" resultMap="SentimentTaskResultMap">
+        SELECT st.*,
+            (SELECT real_name FROM admin_user WHERE id = st.creator_id
+             UNION SELECT real_name FROM supervisor_user WHERE id = st.creator_id
+             UNION SELECT real_name FROM analyst_user WHERE id = st.creator_id
+             LIMIT 1) AS creator_name,
+            un.name AS university_name
+        FROM sentiment_task st
+        LEFT JOIN university un ON st.university_id = un.id
+        <where>
+            <if test="taskName != null and taskName != ''">
+                AND st.task_name LIKE CONCAT('%', #{taskName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND st.status = #{status}
+            </if>
+        </where>
+        ORDER BY st.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询任务总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM sentiment_task st
+        <where>
+            <if test="taskName != null and taskName != ''">
+                AND st.task_name LIKE CONCAT('%', #{taskName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND st.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增任务 -->
+    <insert id="insert" parameterType="com.opinion.entity.SentimentTask" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sentiment_task (task_name, status, total_count, processed_count, positive_count,
+            neutral_count, negative_count, creator_id, university_id, platform_type, start_time, end_time, create_time)
+        VALUES (#{taskName}, #{status}, #{totalCount}, #{processedCount}, #{positiveCount},
+            #{neutralCount}, #{negativeCount}, #{creatorId}, #{universityId}, #{platformType}, #{startTime}, #{endTime}, NOW())
+    </insert>
+
+    <!-- 更新任务信息 -->
+    <update id="update" parameterType="com.opinion.entity.SentimentTask">
+        UPDATE sentiment_task
+        <set>
+            <if test="taskName != null and taskName != ''">task_name = #{taskName},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="totalCount != null">total_count = #{totalCount},</if>
+            <if test="processedCount != null">processed_count = #{processedCount},</if>
+            <if test="positiveCount != null">positive_count = #{positiveCount},</if>
+            <if test="neutralCount != null">neutral_count = #{neutralCount},</if>
+            <if test="negativeCount != null">negative_count = #{negativeCount},</if>
+            university_id = #{universityId},
+            platform_type = #{platformType},
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除任务 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM sentiment_task WHERE id = #{id}
+    </delete>
+
+</mapper>

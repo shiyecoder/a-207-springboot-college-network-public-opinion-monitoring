@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.UniversityMapper">
+
+    <!-- 高校结果映射 -->
+    <resultMap id="UniversityResultMap" type="com.opinion.entity.University">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="code" column="code"/>
+        <result property="description" column="description"/>
+        <result property="logo" column="logo"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 根据ID查询高校 -->
+    <select id="findById" parameterType="long" resultMap="UniversityResultMap">
+        SELECT * FROM university WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有高校 -->
+    <select id="findAll" resultMap="UniversityResultMap">
+        SELECT * FROM university ORDER BY create_time DESC
+    </select>
+
+    <!-- 条件分页查询高校列表 -->
+    <select id="findList" resultMap="UniversityResultMap">
+        SELECT * FROM university
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询高校总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM university
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增高校 -->
+    <insert id="insert" parameterType="com.opinion.entity.University" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO university (name, code, description, logo, create_time, update_time)
+        VALUES (#{name}, #{code}, #{description}, #{logo}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新高校信息 -->
+    <update id="update" parameterType="com.opinion.entity.University">
+        UPDATE university
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="logo != null">logo = #{logo},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除高校 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM university WHERE id = #{id}
+    </delete>
+
+</mapper>

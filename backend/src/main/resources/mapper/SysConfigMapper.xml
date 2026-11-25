@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.SysConfigMapper">
+
+    <!-- 系统配置结果映射 -->
+    <resultMap id="SysConfigResultMap" type="com.opinion.entity.SysConfig">
+        <id property="id" column="id"/>
+        <result property="configKey" column="config_key"/>
+        <result property="configValue" column="config_value"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 根据ID查询配置 -->
+    <select id="findById" parameterType="long" resultMap="SysConfigResultMap">
+        SELECT * FROM sys_config WHERE id = #{id}
+    </select>
+
+    <!-- 根据配置键查询配置 -->
+    <select id="findByKey" parameterType="string" resultMap="SysConfigResultMap">
+        SELECT * FROM sys_config WHERE config_key = #{configKey}
+    </select>
+
+    <!-- 查询所有配置 -->
+    <select id="findAll" resultMap="SysConfigResultMap">
+        SELECT * FROM sys_config ORDER BY create_time DESC
+    </select>
+
+    <!-- 条件分页查询配置列表 -->
+    <select id="findList" resultMap="SysConfigResultMap">
+        SELECT * FROM sys_config
+        <where>
+            <if test="configKey != null and configKey != ''">
+                AND config_key LIKE CONCAT('%', #{configKey}, '%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询配置总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM sys_config
+        <where>
+            <if test="configKey != null and configKey != ''">
+                AND config_key LIKE CONCAT('%', #{configKey}, '%')
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增配置 -->
+    <insert id="insert" parameterType="com.opinion.entity.SysConfig" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_config (config_key, config_value, description, create_time, update_time)
+        VALUES (#{configKey}, #{configValue}, #{description}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新配置信息 -->
+    <update id="update" parameterType="com.opinion.entity.SysConfig">
+        UPDATE sys_config
+        <set>
+            <if test="configKey != null and configKey != ''">config_key = #{configKey},</if>
+            <if test="configValue != null">config_value = #{configValue},</if>
+            <if test="description != null">description = #{description},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除配置 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM sys_config WHERE id = #{id}
+    </delete>
+
+</mapper>

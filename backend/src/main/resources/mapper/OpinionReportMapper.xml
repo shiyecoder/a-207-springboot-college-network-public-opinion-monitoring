@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.OpinionReportMapper">
+
+    <!-- 舆情报告结果映射 -->
+    <resultMap id="OpinionReportResultMap" type="com.opinion.entity.OpinionReport">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="reportType" column="report_type"/>
+        <result property="content" column="content"/>
+        <result property="universityId" column="university_id"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="publishTime" column="publish_time"/>
+        <result property="pushTime" column="push_time"/>
+        <result property="universityName" column="university_name"/>
+        <result property="creatorName" column="creator_name"/>
+    </resultMap>
+
+    <!-- 根据ID查询报告（关联高校和创建人） -->
+    <select id="findById" parameterType="long" resultMap="OpinionReportResultMap">
+        SELECT orpt.*, un.name AS university_name,
+            (SELECT real_name FROM admin_user WHERE id = orpt.creator_id
+             UNION SELECT real_name FROM supervisor_user WHERE id = orpt.creator_id
+             UNION SELECT real_name FROM analyst_user WHERE id = orpt.creator_id
+             LIMIT 1) AS creator_name
+        FROM opinion_report orpt
+        LEFT JOIN university un ON orpt.university_id = un.id
+        WHERE orpt.id = #{id}
+    </select>
+
+    <!-- 条件分页查询报告列表 -->
+    <select id="findList" resultMap="OpinionReportResultMap">
+        SELECT orpt.*, un.name AS university_name,
+            (SELECT real_name FROM admin_user WHERE id = orpt.creator_id
+             UNION SELECT real_name FROM supervisor_user WHERE id = orpt.creator_id
+             UNION SELECT real_name FROM analyst_user WHERE id = orpt.creator_id
+             LIMIT 1) AS creator_name
+        FROM opinion_report orpt
+        LEFT JOIN university un ON orpt.university_id = un.id
+        <where>
+            <if test="reportType != null and reportType != ''">
+                AND orpt.report_type = #{reportType}
+            </if>
+            <if test="universityId != null">
+                AND orpt.university_id = #{universityId}
+            </if>
+            <if test="status != null and status != ''">
+                AND orpt.status = #{status}
+            </if>
+            <if test="excludeDraft">
+                AND orpt.status != '草稿'
+            </if>
+        </where>
+        ORDER BY orpt.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询报告总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM opinion_report orpt
+        <where>
+            <if test="reportType != null and reportType != ''">
+                AND orpt.report_type = #{reportType}
+            </if>
+            <if test="universityId != null">
+                AND orpt.university_id = #{universityId}
+            </if>
+            <if test="status != null and status != ''">
+                AND orpt.status = #{status}
+            </if>
+            <if test="excludeDraft">
+                AND orpt.status != '草稿'
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增报告 -->
+    <insert id="insert" parameterType="com.opinion.entity.OpinionReport" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO opinion_report (title, report_type, content, university_id, creator_id, status, create_time, update_time)
+        VALUES (#{title}, #{reportType}, #{content}, #{universityId}, #{creatorId}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新报告信息 -->
+    <update id="update" parameterType="com.opinion.entity.OpinionReport">
+        UPDATE opinion_report
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="reportType != null and reportType != ''">report_type = #{reportType},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="universityId != null">university_id = #{universityId},</if>
+            <if test="creatorId != null">creator_id = #{creatorId},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            <if test="pushTime != null">push_time = #{pushTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除报告 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM opinion_report WHERE id = #{id}
+    </delete>
+
+</mapper>

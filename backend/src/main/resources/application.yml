@@ -1,0 +1,50 @@
+# ============================================================
+# 高校网络舆情监控与情感分析系统 - 应用配置
+# ============================================================
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+
+spring:
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/opinion_system?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  # Jackson日期格式化
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+# MyBatis配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.opinion.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 日志配置
+logging:
+  level:
+    com.opinion: debug
+
+# 自定义配置
+app:
+  # JWT密钥
+  jwt:
+    secret: OpinionMonitorSystemSecretKey2026
+    expiration: 86400000
+  # 文件上传路径（D盘根目录）
+  upload:
+    path: ${user.dir}/opinion_uploads/

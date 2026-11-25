@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.opinion.mapper.WarningRuleMapper">
+
+    <!-- 预警规则结果映射 -->
+    <resultMap id="WarningRuleResultMap" type="com.opinion.entity.WarningRule">
+        <id property="id" column="id"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="ruleType" column="rule_type"/>
+        <result property="threshold" column="threshold"/>
+        <result property="universityId" column="university_id"/>
+        <result property="description" column="description"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="universityName" column="university_name"/>
+    </resultMap>
+
+    <!-- 根据ID查询预警规则（关联高校） -->
+    <select id="findById" parameterType="long" resultMap="WarningRuleResultMap">
+        SELECT wr.*, un.name AS university_name
+        FROM warning_rule wr
+        LEFT JOIN university un ON wr.university_id = un.id
+        WHERE wr.id = #{id}
+    </select>
+
+    <!-- 查询所有预警规则 -->
+    <select id="findAll" resultMap="WarningRuleResultMap">
+        SELECT wr.*, un.name AS university_name
+        FROM warning_rule wr
+        LEFT JOIN university un ON wr.university_id = un.id
+        ORDER BY wr.create_time DESC
+    </select>
+
+    <!-- 条件分页查询预警规则列表 -->
+    <select id="findList" resultMap="WarningRuleResultMap">
+        SELECT wr.*, un.name AS university_name
+        FROM warning_rule wr
+        LEFT JOIN university un ON wr.university_id = un.id
+        <where>
+            <if test="ruleName != null and ruleName != ''">
+                AND wr.rule_name LIKE CONCAT('%', #{ruleName}, '%')
+            </if>
+            <if test="ruleType != null and ruleType != ''">
+                AND wr.rule_type = #{ruleType}
+            </if>
+        </where>
+        ORDER BY wr.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件查询预警规则总数 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM warning_rule wr
+        <where>
+            <if test="ruleName != null and ruleName != ''">
+                AND wr.rule_name LIKE CONCAT('%', #{ruleName}, '%')
+            </if>
+            <if test="ruleType != null and ruleType != ''">
+                AND wr.rule_type = #{ruleType}
+            </if>
+        </where>
+    </select>
+
+    <!-- 新增预警规则 -->
+    <insert id="insert" parameterType="com.opinion.entity.WarningRule" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO warning_rule (rule_name, rule_type, threshold, university_id, description, status, create_time, update_time)
+        VALUES (#{ruleName}, #{ruleType}, #{threshold}, #{universityId}, #{description}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新预警规则信息 -->
+    <update id="update" parameterType="com.opinion.entity.WarningRule">
+        UPDATE warning_rule
+        <set>
+            <if test="ruleName != null and ruleName != ''">rule_name = #{ruleName},</if>
+            <if test="ruleType != null and ruleType != ''">rule_type = #{ruleType},</if>
+            <if test="threshold != null">threshold = #{threshold},</if>
+            <if test="universityId != null">university_id = #{universityId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除预警规则 -->
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM warning_rule WHERE id = #{id}
+    </delete>
+
+    <!-- 查询所有启用状态的预警规则 -->
+    <select id="findAllEnabled" resultMap="WarningRuleResultMap">
+        SELECT wr.*, un.name AS university_name
+        FROM warning_rule wr
+        LEFT JOIN university un ON wr.university_id = un.id
+        WHERE wr.status = 1
+        ORDER BY wr.create_time DESC
+    </select>
+
+</mapper>
